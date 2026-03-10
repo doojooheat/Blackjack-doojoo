@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🃏 블랙잭 마스터 카지노</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --felt: #0a3d1f;
+  --felt-light: #0f5a2e;
+  --felt-dark: #061a0e;
+  --gold: #d4af37;
+  --gold-light: #f0d060;
+  --gold-dark: #a07820;
+  --cream: #fdf6e3;
+  --red-card: #cc2222;
+  --black-card: #1a1a1a;
+  --white: #ffffff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--felt-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG */
+.bg-wrap {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(15,90,46,0.5) 0%, transparent 70%),
+    repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(212,175,55,0.025) 40px, rgba(212,175,55,0.025) 41px),
+    repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(212,175,55,0.025) 40px, rgba(212,175,55,0.025) 41px);
+  background-color: var(--felt-dark);
+}
+.float-suits { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.fs { position:absolute; font-size:1.8rem; opacity:0.035; animation: floatUp linear infinite; }
+@keyframes floatUp {
+  from { transform: translateY(105vh) rotate(0deg); }
+  to   { transform: translateY(-10vh) rotate(360deg); }
+}
+
+/* HEADER */
+header {
+  position: relative; z-index: 10;
+  text-align: center; padding: 28px 16px 0;
+}
+.casino-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5.5vw, 3.6rem);
+  font-weight: 900; color: var(--gold);
+  text-shadow: 0 0 24px rgba(212,175,55,0.9), 0 0 48px rgba(212,175,55,0.4), 3px 3px 0 #5a3a00;
+  letter-spacing: 4px; animation: glow 3s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from { text-shadow: 0 0 24px rgba(212,175,55,0.9), 0 0 48px rgba(212,175,55,0.4), 3px 3px 0 #5a3a00; }
+  to   { text-shadow: 0 0 36px #ffd700, 0 0 72px rgba(212,175,55,0.7), 0 0 96px rgba(212,175,55,0.3), 3px 3px 0 #5a3a00; }
+}
+.casino-sub { font-size:0.72rem; letter-spacing:5px; color:rgba(212,175,55,0.5); text-transform:uppercase; margin-top:4px; }
+.deco-line { display:flex; align-items:center; justify-content:center; gap:12px; margin:10px 0 0; }
+.deco-line span { color:rgba(212,175,55,0.4); font-size:0.85rem; letter-spacing:6px; }
+.deco-line hr { flex:1; max-width:80px; border:none; border-top:1px solid rgba(212,175,55,0.2); }
+
+/* NAV */
+.nav-wrap { position:relative; z-index:10; display:flex; justify-content:center; gap:0; margin:20px auto 0; max-width:480px; padding:0 16px; }
+.nav-tab {
+  flex:1; padding:13px 16px;
+  background:rgba(0,0,0,0.4); border:1px solid rgba(212,175,55,0.25);
+  color:rgba(212,175,55,0.45); cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif; font-size:0.85rem; font-weight:700; letter-spacing:0.5px;
+  transition:all 0.25s;
+}
+.nav-tab:first-child { border-radius:8px 0 0 8px; }
+.nav-tab:last-child  { border-radius:0 8px 8px 0; }
+.nav-tab.active { background:linear-gradient(135deg,var(--gold-dark),var(--gold)); color:var(--felt-dark); border-color:var(--gold); box-shadow:0 0 18px rgba(212,175,55,0.45); }
+.nav-tab:hover:not(.active) { color:var(--gold); border-color:rgba(212,175,55,0.5); background:rgba(212,175,55,0.07); }
+
+/* MAIN */
+.main { position:relative; z-index:5; max-width:1100px; margin:0 auto; padding:28px 14px 80px; }
+.view { display:none; }
+.view.active { display:block; animation: fadeIn 0.35s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== CHART ===== */
+.sec-title { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--gold); text-align:center; margin-bottom:6px; text-shadow:0 0 10px rgba(212,175,55,0.4); }
+.sec-sub { text-align:center; color:rgba(255,255,255,0.35); font-size:0.72rem; letter-spacing:2.5px; text-transform:uppercase; margin-bottom:24px; }
+.tbl-wrap { background:rgba(0,0,0,0.45); border:1px solid rgba(212,175,55,0.18); border-radius:14px; padding:20px; margin-bottom:22px; box-shadow:0 8px 28px rgba(0,0,0,0.45); }
+.tbl-lbl { font-family:'Playfair Display',serif; font-size:1rem; color:var(--gold-light); margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+.tbl-lbl::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(212,175,55,0.35),transparent); }
+.strat-table { width:100%; border-collapse:collapse; font-size:clamp(0.56rem,1.6vw,0.75rem); }
+.strat-table th { background:rgba(212,175,55,0.13); color:var(--gold); padding:6px 3px; text-align:center; font-weight:700; border:1px solid rgba(212,175,55,0.12); }
+.strat-table td { padding:5px 3px; text-align:center; border:1px solid rgba(255,255,255,0.05); font-weight:700; cursor:help; transition:transform 0.1s; }
+.strat-table td:hover:not(.row-label) { transform:scale(1.18); box-shadow:0 0 8px rgba(212,175,55,0.5); position:relative; z-index:2; }
+.strat-table .row-label { background:rgba(212,175,55,0.08); color:var(--gold-light); font-weight:700; cursor:default; padding:5px 8px; white-space:nowrap; }
+.H  { background:rgba(30,100,200,0.68);  color:#aad4ff; }
+.S  { background:rgba(180,20,20,0.68);   color:#ffaaaa; }
+.D  { background:rgba(200,155,0,0.72);   color:#fff3aa; }
+.SP { background:rgba(20,155,78,0.72);   color:#aaffcc; }
+.DS { background:rgba(155,78,0,0.72);    color:#ffd4aa; }
+.SU { background:rgba(100,0,148,0.72);   color:#ddaaff; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 6px; }
+.leg-item { display:flex; align-items:center; gap:5px; font-size:0.72rem; color:rgba(255,255,255,0.65); }
+.leg-box { width:26px; height:18px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:0.6rem; font-weight:700; }
+.tips-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+.tip-card { background:rgba(0,0,0,0.3); border-radius:10px; padding:13px; }
+.tip-head { color:var(--gold); font-weight:700; margin-bottom:5px; font-size:0.82rem; }
+.tip-body { color:rgba(255,255,255,0.55); font-size:0.75rem; line-height:1.75; }
+
+/* ===== GAME ===== */
+.game-wrap { max-width:660px; margin:0 auto; }
+
+/* Balance bar */
+.balance-bar {
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(0,0,0,0.5); border:1px solid rgba(212,175,55,0.2);
+  border-radius:12px; padding:14px 20px; margin-bottom:18px;
+}
+.bal-item { text-align:center; }
+.bal-num { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--gold); line-height:1; }
+.bal-lbl { font-size:0.6rem; color:rgba(255,255,255,0.35); letter-spacing:2px; text-transform:uppercase; margin-top:3px; }
+.bal-divider { width:1px; height:36px; background:rgba(212,175,55,0.2); }
+
+/* Bet chips */
+.bet-section { margin-bottom:16px; }
+.bet-label { font-size:0.65rem; letter-spacing:3px; text-transform:uppercase; color:rgba(212,175,55,0.45); margin-bottom:10px; text-align:center; }
+.chips-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+.chip {
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:900; font-size:0.8rem; cursor:pointer;
+  border:4px dashed rgba(255,255,255,0.25);
+  box-shadow:0 4px 14px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.15);
+  transition:all 0.18s; user-select:none; position:relative;
+}
+.chip:hover:not(:disabled) { transform:translateY(-4px) scale(1.08); box-shadow:0 8px 20px rgba(0,0,0,0.5); }
+.chip:active:not(:disabled) { transform:scale(0.95); }
+.chip.disabled { opacity:0.3; cursor:not-allowed; pointer-events:none; }
+.chip-5   { background:radial-gradient(circle at 35% 35%,#e04040,#a01010); color:#ffd0d0; }
+.chip-10  { background:radial-gradient(circle at 35% 35%,#4060e0,#1030a0); color:#d0ddff; }
+.chip-25  { background:radial-gradient(circle at 35% 35%,#20a040,#0a6020); color:#c0ffd0; }
+.chip-50  { background:radial-gradient(circle at 35% 35%,#c0820a,#7a5000); color:#ffe0a0; }
+.chip-100 { background:radial-gradient(circle at 35% 35%,#222,#000); color:#d4af37; border-color:rgba(212,175,55,0.4); }
+.bet-display {
+  text-align:center; margin-top:12px;
+  font-family:'Playfair Display',serif; font-size:1rem; color:rgba(255,255,255,0.6);
+}
+.bet-display span { color:var(--gold-light); font-size:1.3rem; }
+.clear-bet { background:transparent; border:1px solid rgba(255,100,100,0.3); color:rgba(255,100,100,0.6); padding:4px 14px; border-radius:20px; cursor:pointer; font-size:0.72rem; font-family:'Noto Sans KR',sans-serif; margin-left:10px; transition:all 0.18s; }
+.clear-bet:hover { border-color:rgba(255,100,100,0.7); color:rgba(255,100,100,0.9); }
+
+/* TABLE FELT */
+.game-table {
+  background: radial-gradient(ellipse at 50% 45%, #1a6b3a, #0d4a24, #061a0e);
+  border:3px solid var(--gold-dark); border-radius:24px; padding:24px 20px;
+  box-shadow: 0 0 0 5px rgba(0,0,0,0.45), 0 0 0 7px rgba(212,175,55,0.12), 0 24px 60px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.25);
+  position:relative; overflow:hidden; margin-bottom:16px;
+}
+.game-table::before {
+  content:'♠ ♥ ♦ ♣';
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-size:3.5rem; color:rgba(255,255,255,0.018); letter-spacing:18px;
+  pointer-events:none; white-space:nowrap;
+}
+
+.dealer-zone, .player-zone { margin-bottom:18px; }
+.zone-label { font-size:0.62rem; letter-spacing:3px; text-transform:uppercase; color:rgba(212,175,55,0.45); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.zone-label::after { content:''; flex:1; height:1px; background:rgba(212,175,55,0.12); }
+.dealer-info { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.dealer-score-pill { background:rgba(0,0,0,0.5); border:1px solid rgba(212,175,55,0.2); border-radius:20px; padding:3px 12px; font-size:0.78rem; color:var(--gold-light); font-family:'Playfair Display',serif; }
+
+.cards-row { display:flex; gap:8px; flex-wrap:wrap; min-height:86px; align-items:center; }
+
+/* CARD */
+.card {
+  width:60px; height:86px; border-radius:7px;
+  background:var(--cream); display:flex; flex-direction:column;
+  justify-content:space-between; padding:5px;
+  box-shadow:2px 4px 14px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.8);
+  flex-shrink:0; position:relative;
+  animation: dealCard 0.28s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes dealCard {
+  from { transform:translateY(-40px) rotate(-8deg) scale(0.7); opacity:0; }
+  to   { transform:translateY(0) rotate(0) scale(1); opacity:1; }
+}
+.card.red   { color: var(--red-card); }
+.card.black { color: var(--black-card); }
+.card.back  {
+  background: repeating-linear-gradient(135deg, #1c0808 0px, #1c0808 5px, #2a0a0a 5px, #2a0a0a 10px);
+  border:2.5px solid #8b1010;
+}
+.card.back::after { content:'🂠'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:2.5rem; opacity:0.15; }
+.cc { line-height:1; }
+.cv { font-size:0.82rem; font-weight:900; }
+.cs { font-size:0.65rem; }
+.cc.bot { transform:rotate(180deg); align-self:flex-end; }
+.cm { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:1.5rem; }
+
+.score-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+.score-pill { background:rgba(0,0,0,0.45); border:1px solid rgba(212,175,55,0.2); border-radius:20px; padding:4px 14px; font-family:'Playfair Display',serif; font-size:1rem; color:var(--gold-light); }
+.score-pill.bust { border-color:rgba(255,80,80,0.5); color:#ff8888; }
+.score-pill.bj   { border-color:rgba(212,175,55,0.7); color:var(--gold); box-shadow:0 0 10px rgba(212,175,55,0.4); }
+
+/* ACTION BUTTONS */
+.action-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+.action-row.two-col { grid-template-columns:1fr 1fr; }
+.act-btn {
+  padding:15px 6px; border:none; border-radius:10px; cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif; font-size:0.82rem; font-weight:700; letter-spacing:0.3px;
+  transition:all 0.15s; position:relative; overflow:hidden;
+}
+.act-btn::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.1); opacity:0; transition:opacity 0.15s; }
+.act-btn:hover:not(:disabled)::after { opacity:1; }
+.act-btn:active:not(:disabled) { transform:scale(0.95); }
+.act-btn:disabled { opacity:0.28; cursor:not-allowed; }
+.btn-hit    { background:linear-gradient(135deg,#1a4fa0,#2266cc); color:#aad4ff; box-shadow:0 4px 12px rgba(26,79,160,0.4); }
+.btn-stand  { background:linear-gradient(135deg,#8a1010,#cc2222); color:#ffaaaa; box-shadow:0 4px 12px rgba(204,34,34,0.4); }
+.btn-double { background:linear-gradient(135deg,#7a6000,#c49a00); color:#fff3aa; box-shadow:0 4px 12px rgba(196,154,0,0.4); }
+.btn-split  { background:linear-gradient(135deg,#0a5a20,#1a8a3a); color:#aaffcc; box-shadow:0 4px 12px rgba(26,138,58,0.4); }
+.btn-deal   { background:linear-gradient(135deg,var(--gold-dark),var(--gold-light)); color:var(--felt-dark); font-size:1rem; font-weight:900; letter-spacing:1px; box-shadow:0 4px 22px rgba(212,175,55,0.5); border-radius:12px; padding:17px; }
+.btn-deal:hover { box-shadow:0 6px 30px rgba(212,175,55,0.7); transform:translateY(-2px); }
+
+/* STRATEGY HINT BAR */
+.strategy-hint {
+  background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.2);
+  border-radius:10px; padding:10px 16px; margin-bottom:10px;
+  font-size:0.78rem; color:rgba(255,255,255,0.55); display:none; text-align:center;
+  animation:fadeIn 0.3s ease;
+}
+.strategy-hint.show { display:block; }
+.strategy-hint strong { color:var(--gold-light); }
+.hint-toggle { background:transparent; border:1px solid rgba(212,175,55,0.25); color:rgba(212,175,55,0.45); padding:5px 14px; border-radius:20px; cursor:pointer; font-size:0.68rem; font-family:'Noto Sans KR',sans-serif; transition:all 0.18s; display:block; margin:0 auto 10px; }
+.hint-toggle:hover { border-color:var(--gold); color:var(--gold); }
+
+/* RESULT OVERLAY */
+.result-overlay {
+  position:absolute; inset:0; border-radius:21px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.3s;
+  backdrop-filter:blur(2px); z-index:10;
+}
+.result-overlay.show { opacity:1; pointer-events:all; }
+.result-overlay.win  { background:rgba(20,100,50,0.88); }
+.result-overlay.lose { background:rgba(100,10,10,0.88); }
+.result-overlay.push { background:rgba(20,20,80,0.88); }
+.result-overlay.bj   { background:rgba(100,80,0,0.92); }
+.result-big { font-family:'Playfair Display',serif; font-size:clamp(2rem,7vw,3.5rem); font-weight:900; color:var(--white); text-shadow:0 0 20px currentColor; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.result-sub { font-size:0.88rem; color:rgba(255,255,255,0.75); margin-top:8px; }
+.result-delta { font-family:'Playfair Display',serif; font-size:1.6rem; margin-top:6px; }
+.result-delta.plus { color:#6aff9a; }
+.result-delta.minus { color:#ff8888; }
+.result-delta.zero { color:#aaaaff; }
+@keyframes popIn { from{transform:scale(0.5) rotate(-8deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+
+/* STRATEGY REVIEW (post round) */
+.strat-review {
+  background:rgba(0,0,0,0.5); border:1px solid rgba(212,175,55,0.15);
+  border-radius:12px; padding:14px 18px; margin-bottom:14px; display:none;
+  animation:fadeIn 0.4s ease;
+}
+.strat-review.show { display:block; }
+.review-title { font-size:0.65rem; letter-spacing:3px; text-transform:uppercase; color:rgba(212,175,55,0.45); margin-bottom:10px; }
+.review-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; padding:7px 10px; border-radius:6px; font-size:0.78rem; }
+.review-row.correct { background:rgba(26,138,58,0.18); border:1px solid rgba(26,138,58,0.3); }
+.review-row.wrong   { background:rgba(204,34,34,0.18);  border:1px solid rgba(204,34,34,0.3); }
+.review-row.neutral { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); }
+.rv-icon { font-size:1rem; flex-shrink:0; }
+.rv-text { color:rgba(255,255,255,0.7); flex:1; }
+.rv-correct { color:#6aff9a; font-weight:700; font-size:0.72rem; }
+.rv-wrong   { color:#ff8888; font-weight:700; font-size:0.72rem; }
+
+/* HISTORY */
+.history-row { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:16px; min-height:24px; }
+.hist-dot { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; font-weight:900; }
+.hist-dot.W  { background:rgba(26,138,58,0.7); color:#aaffcc; }
+.hist-dot.L  { background:rgba(180,20,20,0.7);  color:#ffaaaa; }
+.hist-dot.P  { background:rgba(60,60,180,0.7);  color:#ccddff; }
+.hist-dot.BJ { background:rgba(180,140,0,0.8);  color:#fff3aa; }
+
+/* POST ROUND BUTTONS */
+.post-round-btns { display:none; gap:10px; margin-bottom:8px; }
+.post-round-btns.show { display:flex; animation:fadeIn 0.35s ease; }
+.next-round-btn {
+  flex:1; padding:16px; background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  border:none; border-radius:12px; color:var(--felt-dark);
+  font-family:'Noto Sans KR',sans-serif; font-size:1rem; font-weight:900; letter-spacing:1px;
+  cursor:pointer; transition:all 0.2s; box-shadow:0 4px 22px rgba(212,175,55,0.45);
+}
+.next-round-btn:hover { box-shadow:0 6px 32px rgba(212,175,55,0.65); transform:translateY(-2px); }
+.reset-btn {
+  padding:16px 20px; background:rgba(0,0,0,0.4);
+  border:1px solid rgba(255,100,100,0.3); border-radius:12px; color:rgba(255,120,120,0.7);
+  font-family:'Noto Sans KR',sans-serif; font-size:0.88rem; font-weight:700; letter-spacing:0.5px;
+  cursor:pointer; transition:all 0.2s; white-space:nowrap;
+}
+.reset-btn:hover { border-color:rgba(255,100,100,0.7); color:rgba(255,150,150,1); background:rgba(255,50,50,0.1); transform:translateY(-2px); }
+
+/* RESET MODAL */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200;
+  display:none; align-items:center; justify-content:center;
+  backdrop-filter:blur(6px);
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:linear-gradient(160deg,#0f2a18,#061a0e);
+  border:1px solid rgba(212,175,55,0.35); border-radius:20px;
+  padding:36px 32px; max-width:340px; width:90%;
+  text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.8);
+  animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.modal-icon { font-size:3rem; margin-bottom:12px; }
+.modal-title { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--gold); margin-bottom:10px; }
+.modal-sub { font-size:0.82rem; color:rgba(255,255,255,0.5); line-height:1.7; margin-bottom:24px; }
+.modal-btns { display:flex; gap:10px; justify-content:center; }
+.modal-cancel {
+  flex:1; padding:12px; background:transparent; border:1px solid rgba(255,255,255,0.15);
+  color:rgba(255,255,255,0.5); border-radius:10px; cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif; font-size:0.88rem; font-weight:700;
+  transition:all 0.18s;
+}
+.modal-cancel:hover { border-color:rgba(255,255,255,0.4); color:rgba(255,255,255,0.9); }
+.modal-confirm {
+  flex:1; padding:12px; background:linear-gradient(135deg,#8a1010,#cc2222);
+  border:none; color:#ffdddd; border-radius:10px; cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif; font-size:0.88rem; font-weight:900; letter-spacing:0.5px;
+  box-shadow:0 4px 14px rgba(204,34,34,0.4); transition:all 0.18s;
+}
+.modal-confirm:hover { box-shadow:0 6px 20px rgba(204,34,34,0.6); transform:translateY(-1px); }
+
+/* RESPONSIVE */
+@media(max-width:560px) {
+  .action-row { grid-template-columns:repeat(2,1fr); }
+  .card { width:48px; height:72px; }
+  .cm { font-size:1.2rem; }
+  .cv { font-size:0.72rem; }
+}
+</style>
+</head>
+<body>
+<div class="bg-wrap"></div>
+<div class="float-suits" id="fsuits"></div>
+
+<header>
+  <div class="casino-title">🃏 BLACKJACK MASTER</div>
+  <div class="casino-sub">전략 훈련 카지노</div>
+  <div class="deco-line"><hr><span>✦ ✦ ✦</span><hr></div>
+</header>
+
+<nav class="nav-wrap">
+  <button class="nav-tab active" onclick="switchTab('chart',this)">📖 기본 전략 족보</button>
+  <button class="nav-tab" onclick="switchTab('game',this)">🎰 실전 게임</button>
+</nav>
+
+<main class="main">
+
+<!-- ===== CHART TAB ===== -->
+<div id="view-chart" class="view active">
+  <div class="sec-title">기본 전략 완전 족보</div>
+  <div class="sec-sub">딜러 업카드 vs 내 패 → 최적 행동</div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-box H">H</div> 히트</div>
+    <div class="leg-item"><div class="leg-box S">S</div> 스탠드</div>
+    <div class="leg-item"><div class="leg-box D">D</div> 더블다운</div>
+    <div class="leg-item"><div class="leg-box DS">DS</div> 더블 불가시 스탠드</div>
+    <div class="leg-item"><div class="leg-box SP">SP</div> 스플릿</div>
+    <div class="leg-item"><div class="leg-box SU">SU</div> 서렌더</div>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-lbl">♠ 하드 핸드 (Hard Totals)</div>
+    <div style="overflow-x:auto"><table class="strat-table" id="hard-table"></table></div>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-lbl">♥ 소프트 핸드 (Soft Totals — 에이스 포함)</div>
+    <div style="overflow-x:auto"><table class="strat-table" id="soft-table"></table></div>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-lbl">♦ 페어 핸드 (Pairs)</div>
+    <div style="overflow-x:auto"><table class="strat-table" id="pair-table"></table></div>
+  </div>
+  <div class="tbl-wrap" style="background:rgba(212,175,55,0.04);">
+    <div class="tbl-lbl">💡 핵심 암기 포인트</div>
+    <div class="tips-grid">
+      <div class="tip-card"><div class="tip-head">🎯 항상 스플릿</div><div class="tip-body">AA → 무조건 스플릿<br>88 → 무조건 스플릿</div></div>
+      <div class="tip-card"><div class="tip-head">🚫 절대 스플릿 금지</div><div class="tip-body">TT → 스탠드 (20 유지)<br>55 → 더블다운</div></div>
+      <div class="tip-card"><div class="tip-head">💰 더블다운 황금 법칙</div><div class="tip-body">합계 11 → 거의 항상 더블<br>합계 10 → 딜러 9 이하면 더블<br>합계 9 → 딜러 3~6이면 더블</div></div>
+      <div class="tip-card"><div class="tip-head">🛑 스탠드 기준</div><div class="tip-body">하드 17+ → 무조건 스탠드<br>딜러 4~6 (버스트존) → 스탠드</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME TAB ===== -->
+<div id="view-game" class="view">
+  <div class="game-wrap">
+
+    <!-- Balance -->
+    <div class="balance-bar">
+      <div class="bal-item"><div class="bal-num" id="bal-chips">1000</div><div class="bal-lbl">💰 보유 칩</div></div>
+      <div class="bal-divider"></div>
+      <div class="bal-item"><div class="bal-num" id="bal-net" style="color:#6aff9a">+0</div><div class="bal-lbl">📈 수익</div></div>
+      <div class="bal-divider"></div>
+      <div class="bal-item"><div class="bal-num" id="bal-rounds">0</div><div class="bal-lbl">🎲 라운드</div></div>
+    </div>
+
+    <!-- Hand history -->
+    <div class="history-row" id="history-row"></div>
+
+    <!-- BET SECTION -->
+    <div class="bet-section" id="bet-section">
+      <div class="bet-label">베팅 금액을 선택하세요</div>
+      <div class="chips-row">
+        <div class="chip chip-5"   onclick="addBet(5)">5</div>
+        <div class="chip chip-10"  onclick="addBet(10)">10</div>
+        <div class="chip chip-25"  onclick="addBet(25)">25</div>
+        <div class="chip chip-50"  onclick="addBet(50)">50</div>
+        <div class="chip chip-100" onclick="addBet(100)">100</div>
+      </div>
+      <div class="bet-display">
+        베팅: <span id="bet-amount">0</span>
+        <button class="clear-bet" onclick="clearBet()">초기화</button>
+      </div>
+    </div>
+
+    <!-- Strategy hint toggle -->
+    <button class="hint-toggle" id="hint-toggle" onclick="toggleHint()" style="display:none">💡 족보 힌트 보기</button>
+    <div class="strategy-hint" id="strategy-hint"></div>
+
+    <!-- GAME TABLE -->
+    <div class="game-table" id="game-table">
+      <!-- Result overlay -->
+      <div class="result-overlay" id="result-overlay">
+        <div class="result-big" id="result-big"></div>
+        <div class="result-sub" id="result-sub"></div>
+        <div class="result-delta" id="result-delta"></div>
+      </div>
+
+      <!-- Dealer -->
+      <div class="dealer-zone">
+        <div class="zone-label">딜러 <span class="dealer-score-pill" id="dealer-score-pill">?</span></div>
+        <div class="cards-row" id="dealer-cards">
+          <div style="color:rgba(255,255,255,0.15);font-size:0.8rem;letter-spacing:1px;">베팅 후 딜이 시작됩니다</div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px dashed rgba(212,175,55,0.15);margin:4px 0 16px">
+
+      <!-- Player -->
+      <div class="player-zone">
+        <div class="zone-label">나의 패</div>
+        <div class="cards-row" id="player-cards"></div>
+        <div class="score-row">
+          <div class="score-pill" id="player-score-pill" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strategy review -->
+    <div class="strat-review" id="strat-review">
+      <div class="review-title">📋 이번 라운드 전략 복기</div>
+      <div id="review-content"></div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-row" id="action-row">
+      <button class="act-btn btn-hit"    id="btn-hit"    onclick="doHit()"    disabled>히트</button>
+      <button class="act-btn btn-stand"  id="btn-stand"  onclick="doStand()"  disabled>스탠드</button>
+      <button class="act-btn btn-double" id="btn-double" onclick="doDouble()" disabled>더블</button>
+      <button class="act-btn btn-split"  id="btn-split"  onclick="doSplit()"  disabled>스플릿</button>
+    </div>
+
+    <!-- Deal / Next -->
+    <button class="act-btn btn-deal" id="deal-btn" onclick="dealHand()" style="width:100%;margin-bottom:8px">🃏 딜 시작</button>
+    <div class="post-round-btns" id="post-round-btns">
+      <button class="next-round-btn" id="next-btn" onclick="nextRound()">다음 라운드 →</button>
+      <button class="reset-btn" id="reset-btn" onclick="confirmReset()">↺ 처음부터</button>
+    </div>
+
+    <!-- Reset confirm modal -->
+    <div class="modal-overlay" id="reset-modal" onclick="closeResetModal(event)">
+      <div class="modal-box">
+        <div class="modal-icon">🎰</div>
+        <div class="modal-title">처음부터 시작할까요?</div>
+        <div class="modal-sub">현재 기록이 모두 초기화됩니다.<br>칩 1000개로 다시 시작합니다.</div>
+        <div class="modal-btns">
+          <button class="modal-cancel" onclick="closeResetModal()">취소</button>
+          <button class="modal-confirm" onclick="doReset()">리셋!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ========== STRATEGY DATA ==========
+const DCOLS = ['2','3','4','5','6','7','8','9','10','A'];
+const HARD = {
+  5: ['H','H','H','H','H','H','H','H','H','H'],
+  6: ['H','H','H','H','H','H','H','H','H','H'],
+  7: ['H','H','H','H','H','H','H','H','H','H'],
+  8: ['H','H','H','H','H','H','H','H','H','H'],
+  9: ['H','D','D','D','D','H','H','H','H','H'],
+  10:['D','D','D','D','D','D','D','D','H','H'],
+  11:['D','D','D','D','D','D','D','D','D','H'],
+  12:['H','H','S','S','S','H','H','H','H','H'],
+  13:['S','S','S','S','S','H','H','H','H','H'],
+  14:['S','S','S','S','S','H','H','H','H','H'],
+  15:['S','S','S','S','S','H','H','H','SU','H'],
+  16:['S','S','S','S','S','H','H','SU','SU','SU'],
+  17:['S','S','S','S','S','S','S','S','S','S'],
+  18:['S','S','S','S','S','S','S','S','S','S'],
+  19:['S','S','S','S','S','S','S','S','S','S'],
+  20:['S','S','S','S','S','S','S','S','S','S'],
+  21:['S','S','S','S','S','S','S','S','S','S'],
+};
+const SOFT = {
+  'A2':['H','H','H','D','D','H','H','H','H','H'],
+  'A3':['H','H','H','D','D','H','H','H','H','H'],
+  'A4':['H','H','D','D','D','H','H','H','H','H'],
+  'A5':['H','H','D','D','D','H','H','H','H','H'],
+  'A6':['H','D','D','D','D','H','H','H','H','H'],
+  'A7':['DS','D','D','D','D','S','S','H','H','H'],
+  'A8':['S','S','S','S','S','S','S','S','S','S'],
+  'A9':['S','S','S','S','S','S','S','S','S','S'],
+};
+const PAIR = {
+  '22': ['SP','SP','SP','SP','SP','SP','H','H','H','H'],
+  '33': ['SP','SP','SP','SP','SP','SP','H','H','H','H'],
+  '44': ['H','H','H','SP','SP','H','H','H','H','H'],
+  '55': ['D','D','D','D','D','D','D','D','H','H'],
+  '66': ['SP','SP','SP','SP','SP','H','H','H','H','H'],
+  '77': ['SP','SP','SP','SP','SP','SP','H','H','H','H'],
+  '88': ['SP','SP','SP','SP','SP','SP','SP','SP','SP','SP'],
+  '99': ['SP','SP','SP','SP','SP','S','SP','SP','S','S'],
+  'TT': ['S','S','S','S','S','S','S','S','S','S'],
+  'AA': ['SP','SP','SP','SP','SP','SP','SP','SP','SP','SP'],
+};
+const ALBL = { H:'히트', S:'스탠드', D:'더블다운', SP:'스플릿', DS:'더블/스탠드', SU:'서렌더' };
+const ACLASS = { H:'H', S:'S', D:'D', SP:'SP', DS:'DS', SU:'SU' };
+
+// Build tables
+function buildTable(id, data, keys, labelFn) {
+  const t = document.getElementById(id);
+  let h = '<thead><tr><th>내 패</th>' + DCOLS.map(c=>`<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+  keys.forEach(k => {
+    h += `<tr><td class="row-label">${labelFn(k)}</td>`;
+    data[k].forEach(a => { h += `<td class="${ACLASS[a]}" title="${ALBL[a]}">${a}</td>`; });
+    h += '</tr>';
+  });
+  t.innerHTML = h + '</tbody>';
+}
+buildTable('hard-table', HARD, Object.keys(HARD).map(Number).sort((a,b)=>a-b), k=>`하드 ${k}`);
+buildTable('soft-table', SOFT, Object.keys(SOFT), k=>k.replace('A','A-'));
+buildTable('pair-table', PAIR, Object.keys(PAIR), k=>k==='TT'?'10-10':k==='AA'?'A-A':`${k[0]}-${k[1]}`);
+
+// Floating suits
+const FS = document.getElementById('fsuits');
+['♠','♥','♦','♣','♠','♥','♦','♣','♠','♥','♦','♣','♠','♥','♦','♣'].forEach(s => {
+  const el = document.createElement('div'); el.className='fs'; el.textContent=s;
+  el.style.left = Math.random()*100+'%';
+  el.style.animationDuration = (16+Math.random()*18)+'s';
+  el.style.animationDelay = (-Math.random()*20)+'s';
+  FS.appendChild(el);
+});
+
+// Tab switch
+function switchTab(tab, btn) {
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+}
+
+// ========== CARD ENGINE ==========
+const VALS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const SUITS = ['♠','♥','♦','♣'];
+
+function newDeck() {
+  const d = [];
+  for(let s of SUITS) for(let v of VALS) d.push({v,s,red:s==='♥'||s==='♦'});
+  // shuffle x6 decks
+  const deck = [];
+  for(let i=0;i<6;i++) deck.push(...d);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  return deck;
+}
+
+function cardVal(c) {
+  if(['J','Q','K'].includes(c.v)) return 10;
+  if(c.v==='A') return 11;
+  return parseInt(c.v);
+}
+
+function handTotal(hand) {
+  let t=0, aces=0;
+  hand.forEach(c=>{ t+=cardVal(c); if(c.v==='A')aces++; });
+  while(t>21&&aces>0){t-=10;aces--;}
+  return t;
+}
+
+function isBust(hand){ return handTotal(hand)>21; }
+function isBlackjack(hand){ return hand.length===2 && handTotal(hand)===21; }
+
+function dealerLabel(c) {
+  return ['J','Q','K'].includes(c.v) ? '10' : c.v;
+}
+
+function cardHTML(c, faceDown=false) {
+  if(faceDown) return `<div class="card back"></div>`;
+  const cls = c.red ? 'red' : 'black';
+  return `<div class="card ${cls}">
+    <div class="cc"><div class="cv">${c.v}</div><div class="cs">${c.s}</div></div>
+    <div class="cm">${c.s}</div>
+    <div class="cc bot"><div class="cv">${c.v}</div><div class="cs">${c.s}</div></div>
+  </div>`;
+}
+
+// Get basic strategy recommendation
+function getStrategy(playerHand, dealerUpCard) {
+  const di = DCOLS.indexOf(dealerLabel(dealerUpCard));
+  const total = handTotal(playerHand);
+  const isPair = playerHand.length===2 && cardVal(playerHand[0])===cardVal(playerHand[1]);
+  const hasAce = playerHand.some(c=>c.v==='A') && playerHand.length===2;
+
+  if(isPair) {
+    let pk;
+    const v = playerHand[0].v;
+    if(['J','Q','K'].includes(v)) pk='TT';
+    else if(v==='A') pk='AA';
+    else pk=v+v;
+    if(PAIR[pk]) return PAIR[pk][di];
+  }
+  if(hasAce && total<=21) {
+    const other = playerHand.find(c=>c.v!=='A');
+    if(other) {
+      const ov = ['J','Q','K'].includes(other.v)?'10':other.v;
+      const sk = 'A'+ov;
+      if(SOFT[sk]) return SOFT[sk][di];
+    }
+  }
+  const k = Math.min(21, Math.max(5, total));
+  return HARD[k] ? HARD[k][di] : 'S';
+}
+
+// ========== GAME STATE ==========
+let deck = newDeck();
+let chips = 1000, bet = 0, net = 0, rounds = 0;
+let playerHand = [], dealerHand = [], phase = 'bet'; // bet | play | done
+let splitHands = null, splitIdx = 0;
+let reviewLog = [];
+let hintVisible = false;
+let history = [];
+let doubled = false;
+
+function addBet(amount) {
+  if(phase !== 'bet') return;
+  if(bet + amount > chips) return;
+  bet += amount;
+  document.getElementById('bet-amount').textContent = bet;
+  updateDealBtn();
+}
+function clearBet() {
+  if(phase !== 'bet') return;
+  bet = 0;
+  document.getElementById('bet-amount').textContent = 0;
+  updateDealBtn();
+}
+function updateDealBtn() {
+  const btn = document.getElementById('deal-btn');
+  btn.disabled = bet === 0;
+  btn.style.opacity = bet === 0 ? '0.4' : '1';
+}
+
+// Draw card
+function draw() {
+  if(deck.length < 30) deck = newDeck();
+  return deck.pop();
+}
+
+function dealHand() {
+  if(bet === 0) return;
+  phase = 'play';
+  doubled = false;
+  reviewLog = [];
+
+  playerHand = [draw(), draw()];
+  dealerHand = [draw(), draw()];
+
+  // Hide bet section, show hint toggle
+  document.getElementById('bet-section').style.display = 'none';
+  document.getElementById('deal-btn').style.display = 'none';
+  document.getElementById('hint-toggle').style.display = 'block';
+  document.getElementById('strat-review').className = 'strat-review';
+
+  renderTable();
+  updateActionButtons();
+
+  // Check blackjack immediately
+  if(isBlackjack(playerHand)) {
+    setTimeout(() => endRound(), 600);
+    return;
+  }
+}
+
+function renderTable(revealDealer=false) {
+  // Dealer
+  const dCards = document.getElementById('dealer-cards');
+  if(revealDealer) {
+    dCards.innerHTML = dealerHand.map(c=>cardHTML(c)).join('');
+    const dt = handTotal(dealerHand);
+    document.getElementById('dealer-score-pill').textContent = dt + (dt>21?' 버스트!':'');
+  } else {
+    dCards.innerHTML = cardHTML(dealerHand[0]) + cardHTML(dealerHand[1], true);
+    document.getElementById('dealer-score-pill').textContent = dealerLabel(dealerHand[0]);
+  }
+
+  // Player
+  const pCards = document.getElementById('player-cards');
+  pCards.innerHTML = playerHand.map(c=>cardHTML(c)).join('');
+  const pt = handTotal(playerHand);
+  const pill = document.getElementById('player-score-pill');
+  pill.style.display = 'flex';
+  pill.textContent = pt;
+  pill.className = 'score-pill' + (pt>21?' bust':'') + (isBlackjack(playerHand)?' bj':'');
+
+  updateHint();
+}
+
+function updateActionButtons() {
+  const canDouble = playerHand.length===2 && chips >= bet && !doubled;
+  const canSplit  = playerHand.length===2 && cardVal(playerHand[0])===cardVal(playerHand[1]) && chips >= bet;
+  document.getElementById('btn-hit').disabled    = phase!=='play';
+  document.getElementById('btn-stand').disabled  = phase!=='play';
+  document.getElementById('btn-double').disabled = phase!=='play' || !canDouble;
+  document.getElementById('btn-split').disabled  = phase!=='play' || !canSplit;
+}
+
+function updateHint() {
+  if(phase!=='play') return;
+  const rec = getStrategy(playerHand, dealerHand[0]);
+  const hint = document.getElementById('strategy-hint');
+  const dl = dealerLabel(dealerHand[0]);
+  hint.innerHTML = `족보 추천: 딜러 <strong>${dl}</strong> vs 내 합계 <strong>${handTotal(playerHand)}</strong> → <strong style="color:var(--gold-light)">${ALBL[rec] || rec}</strong>`;
+  if(hintVisible) hint.classList.add('show'); else hint.classList.remove('show');
+}
+
+function toggleHint() {
+  hintVisible = !hintVisible;
+  const hint = document.getElementById('strategy-hint');
+  const btn = document.getElementById('hint-toggle');
+  if(hintVisible) { hint.classList.add('show'); btn.textContent='💡 힌트 숨기기'; }
+  else { hint.classList.remove('show'); btn.textContent='💡 족보 힌트 보기'; }
+}
+
+function logAction(action) {
+  const rec = getStrategy(playerHand, dealerHand[0]);
+  const isCorrect = action===rec || (rec==='DS' && (action==='D'||action==='S')) || (rec==='SU' && action==='S');
+  reviewLog.push({ action, rec, correct: isCorrect, total: handTotal(playerHand), dealer: dealerLabel(dealerHand[0]) });
+}
+
+function doHit() {
+  if(phase!=='play') return;
+  logAction('H');
+  playerHand.push(draw());
+  renderTable();
+  if(isBust(playerHand)) { setTimeout(()=>endRound(), 500); }
+  else { updateActionButtons(); }
+}
+
+function doStand() {
+  if(phase!=='play') return;
+  logAction('S');
+  endRound();
+}
+
+function doDouble() {
+  if(phase!=='play'||playerHand.length!==2) return;
+  logAction('D');
+  chips -= bet; bet *= 2; doubled = true;
+  updateBalance();
+  playerHand.push(draw());
+  renderTable();
+  setTimeout(()=>endRound(), 400);
+}
+
+function doSplit() {
+  if(phase!=='play'||playerHand.length!==2) return;
+  logAction('SP');
+  // Simple split: play first hand, second hand dealt after
+  chips -= bet;
+  updateBalance();
+  // Give each split card one more
+  const hand1 = [playerHand[0], draw()];
+  const hand2 = [playerHand[1], draw()];
+  // Play hand1, then auto-play dealer vs both
+  playerHand = hand1;
+  renderTable();
+  updateActionButtons();
+  // Store hand2 for after
+  window._splitHand2 = hand2;
+  window._isSplit = true;
+}
+
+async function dealerPlay() {
+  document.getElementById('dealer-cards').innerHTML = dealerHand.map(c=>cardHTML(c)).join('');
+  await sleep(400);
+  while(handTotal(dealerHand) < 17) {
+    dealerHand.push(draw());
+    document.getElementById('dealer-cards').innerHTML = dealerHand.map(c=>cardHTML(c)).join('');
+    const dt = handTotal(dealerHand);
+    document.getElementById('dealer-score-pill').textContent = dt + (dt>21?' 버스트!':'');
+    await sleep(500);
+  }
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function endRound() {
+  phase = 'done';
+  updateActionButtons();
+  document.getElementById('hint-toggle').style.display = 'none';
+  document.getElementById('strategy-hint').className = 'strategy-hint';
+  hintVisible = false;
+  document.getElementById('hint-toggle').textContent = '💡 족보 힌트 보기';
+
+  const pt = handTotal(playerHand);
+
+  // If bust — no need for dealer play
+  if(pt > 21) {
+    renderTable(true);
+    showResult('lose', '버스트!', '21을 초과했습니다', -bet);
+    return;
+  }
+
+  // Dealer plays
+  await dealerPlay();
+  const dt = handTotal(dealerHand);
+  renderTable(true);
+
+  await sleep(300);
+
+  let outcome, label, sub, delta;
+
+  // Blackjack
+  if(isBlackjack(playerHand) && !isBlackjack(dealerHand)) {
+    delta = Math.floor(bet * 1.5); outcome='bj'; label='블랙잭! 🌟'; sub='1.5배 지급!';
+  } else if(isBlackjack(playerHand) && isBlackjack(dealerHand)) {
+    delta=0; outcome='push'; label='푸시'; sub='블랙잭 vs 블랙잭 — 무승부';
+  } else if(dt>21) {
+    delta=bet; outcome='win'; label='딜러 버스트!'; sub='딜러가 21을 초과했습니다 🎉';
+  } else if(pt>dt) {
+    delta=bet; outcome='win'; label='승리! 🎉'; sub=`내 패 ${pt} vs 딜러 ${dt}`;
+  } else if(pt===dt) {
+    delta=0; outcome='push'; label='푸시 (무승부)'; sub=`${pt} vs ${dt} — 동점`;
+  } else {
+    delta=-bet; outcome='lose'; label='패배 😔'; sub=`내 패 ${pt} vs 딜러 ${dt}`;
+  }
+
+  // Handle split second hand
+  if(window._isSplit) {
+    window._isSplit = false;
+    const h2t = handTotal(window._splitHand2);
+    const bet2 = bet/2;
+    let d2;
+    if(h2t>21) d2=-bet2;
+    else if(dt>21) d2=bet2;
+    else if(h2t>dt) d2=bet2;
+    else if(h2t===dt) d2=0;
+    else d2=-bet2;
+    delta += d2;
+    sub += ` / 두 번째 패: ${h2t>21?'버스트':h2t} → ${d2>=0?'+':''}${d2}`;
+  }
+
+  showResult(outcome, label, sub, delta);
+}
+
+function showResult(outcome, label, sub, delta) {
+  chips += delta + bet; // return bet + profit
+  if(outcome==='bj') chips += Math.floor(bet*0.5); // already counted bet in chips above, add extra 0.5
+  // recalc properly
+  chips -= bet; // remove the bet we added
+  if(outcome==='win')  chips += bet*2;
+  if(outcome==='bj')   chips += Math.floor(bet*2.5);
+  if(outcome==='push') chips += bet;
+  // lose: keep 0
+
+  net += (outcome==='win'?bet : outcome==='bj'?Math.floor(bet*1.5) : outcome==='push'?0 : -bet);
+  rounds++;
+  history.push(outcome==='win'?'W': outcome==='bj'?'BJ': outcome==='push'?'P':'L');
+  updateBalance();
+  renderHistory();
+
+  const overlay = document.getElementById('result-overlay');
+  overlay.className = 'result-overlay show ' + outcome;
+  document.getElementById('result-big').textContent = label;
+  document.getElementById('result-sub').textContent = sub;
+  const actualDelta = outcome==='win'?bet : outcome==='bj'?Math.floor(bet*1.5) : outcome==='push'?0 : -bet;
+  const rd = document.getElementById('result-delta');
+  rd.textContent = actualDelta>0?`+${actualDelta}`: actualDelta===0?'±0':`${actualDelta}`;
+  rd.className = 'result-delta ' + (actualDelta>0?'plus': actualDelta===0?'zero':'minus');
+
+  renderReview();
+  document.getElementById('post-round-btns').className = 'post-round-btns show';
+}
+
+function updateBalance() {
+  document.getElementById('bal-chips').textContent = chips;
+  const netEl = document.getElementById('bal-net');
+  netEl.textContent = (net>=0?'+':'')+net;
+  netEl.style.color = net>0?'#6aff9a': net<0?'#ff8888':'rgba(255,255,255,0.5)';
+  document.getElementById('bal-rounds').textContent = rounds;
+}
+
+function renderHistory() {
+  const row = document.getElementById('history-row');
+  const last = history.slice(-20);
+  row.innerHTML = last.map(h=>`<div class="hist-dot ${h}">${h}</div>`).join('');
+}
+
+function renderReview() {
+  if(reviewLog.length===0) return;
+  const rev = document.getElementById('strat-review');
+  rev.className = 'strat-review show';
+  let html = '';
+  reviewLog.forEach(r => {
+    const cls = r.correct ? 'correct' : 'wrong';
+    const icon = r.correct ? '✅' : '⚠️';
+    html += `<div class="review-row ${cls}">
+      <span class="rv-icon">${icon}</span>
+      <span class="rv-text">딜러 ${r.dealer} vs 합계 ${r.total}: <strong>${ALBL[r.action]||r.action}</strong></span>
+      ${!r.correct?`<span class="rv-wrong">정답: ${ALBL[r.rec]||r.rec}</span>`:`<span class="rv-correct">완벽!</span>`}
+    </div>`;
+  });
+  document.getElementById('review-content').innerHTML = html;
+}
+
+function nextRound() {
+  if(chips <= 0) {
+    doReset(); return;
+  }
+  // Reset round state
+  bet = 0; doubled = false; phase = 'bet';
+  playerHand = []; dealerHand = [];
+  window._isSplit = false; window._splitHand2 = null;
+
+  document.getElementById('result-overlay').className = 'result-overlay';
+  document.getElementById('bet-amount').textContent = '0';
+  document.getElementById('dealer-cards').innerHTML = '<div style="color:rgba(255,255,255,0.15);font-size:0.8rem;letter-spacing:1px;">베팅 후 딜이 시작됩니다</div>';
+  document.getElementById('player-cards').innerHTML = '';
+  document.getElementById('player-score-pill').style.display = 'none';
+  document.getElementById('dealer-score-pill').textContent = '?';
+  document.getElementById('bet-section').style.display = 'block';
+  document.getElementById('deal-btn').style.display = 'block';
+  document.getElementById('deal-btn').style.opacity = '0.4';
+  document.getElementById('deal-btn').disabled = true;
+  document.getElementById('hint-toggle').style.display = 'none';
+  document.getElementById('strategy-hint').className = 'strategy-hint';
+  document.getElementById('strat-review').className = 'strat-review';
+  document.getElementById('post-round-btns').className = 'post-round-btns';
+  hintVisible = false;
+  document.getElementById('hint-toggle').textContent = '💡 족보 힌트 보기';
+  updateActionButtons();
+}
+
+function confirmReset() {
+  document.getElementById('reset-modal').classList.add('open');
+}
+
+function closeResetModal(e) {
+  if(!e || e.target === document.getElementById('reset-modal')) {
+    document.getElementById('reset-modal').classList.remove('open');
+  }
+}
+
+function doReset() {
+  document.getElementById('reset-modal').classList.remove('open');
+  // Reset everything
+  chips = 1000; net = 0; rounds = 0; history = [];
+  updateBalance();
+  renderHistory();
+  nextRound();
+}
+
+// Init
+updateBalance();
+updateDealBtn();
+</script>
+</body>
+</html>
